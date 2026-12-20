@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3e7e6" />
+  <meta name="description" content="A Little World For Vy — Build 03, hai tay, lưới đặt đồ và đồng hồ có thể chỉnh." />
+  <title>A Little World For Vy — Build 03</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="Không gian 3D A Little World For Vy">
+    <canvas id="world" aria-label="Căn phòng 3D, kéo hoặc vuốt để nhìn quanh"></canvas>
+
+    <div class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-mark">♡</span>
+        <div>
+          <div class="brand-title">A LITTLE WORLD FOR VY</div>
+          <div class="brand-subtitle">A birthday journey · <span id="brandDate">ĐANG ĐỒNG BỘ NGÀY THỰC</span></div>
+        </div>
+      </div>
+      <div class="build-chip"><span class="status-dot"></span> BUILD 03 · FIVE ROOMS</div>
+    </div>
+
+    <section class="room-banner" id="roomBanner" aria-live="polite">
+      <div class="room-banner-top"><span id="roomNumber">PHÒNG 1 / 5</span><span class="room-progress-pill" id="roomProgress">0 / 3 · Tìm 3 kỷ vật</span></div>
+      <strong id="roomName">Phòng sinh hoạt</strong>
+      <p id="roomObjective">Khám phá ba món đồ nhỏ để tìm lối đi tiếp theo.</p>
+    </section>
+
+    <section class="intro-card" id="introCard">
+      <div class="eyebrow">WELCOME TO YOUR LITTLE WORLD</div>
+      <h1>Một căn phòng nhỏ,<br><em>một thế giới để khám phá.</em></h1>
+      <p>Khám phá lần lượt năm căn phòng. Tìm đủ ba món đồ trong mỗi phòng để mở cánh cửa tiếp theo. Không có bản đồ hay lựa chọn màn chơi.</p>
+      <button class="primary-button" id="startButton" type="button">Bắt đầu khám phá <span>↗</span></button>
+    </section>
+
+    <div class="reticle" aria-hidden="true"><span></span></div>
+
+    <div class="bottom-hud">
+      <div class="look-hint" id="lookHint"><span class="hand-icon">↔</span><span>KÉO / VUỐT ĐỂ NHÌN QUANH</span></div>
+      <div class="time-card" aria-label="Ngày giờ thực và chu kỳ ngày đêm trong game">
+        <span class="time-icon" id="timeIcon">☀</span>
+        <span class="time-values">
+          <b id="dateLabel">--/--/----</b>
+          <small id="realTimeLabel">--:-- · GIỜ THỰC</small>
+          <small id="phaseLabel">CHU KỲ RIÊNG · BAN NGÀY</small>
+        </span>
+      </div>
+    </div>
+
+    <div class="interaction-panel" id="interactionPanel" aria-live="polite" hidden>
+      <div class="interaction-copy">
+        <span class="interaction-kicker">BẠN ĐANG NHÌN VÀO</span>
+        <strong id="targetName">Đèn ngủ</strong>
+      </div>
+      <button class="interact-button" id="interactButton" type="button"><span id="interactionText">Tương tác</span> <kbd>↵</kbd></button>
+    </div>
+
+    <div class="hand-slots" id="handSlots" aria-label="Hai tay đang cầm vật phẩm">
+      <button class="hand-slot" id="handSlotLeft" type="button">✋ Tay trái · Trống</button>
+      <button class="hand-slot" id="handSlotRight" type="button">✋ Tay phải · Trống</button>
+      <button class="grid-toggle" id="gridToggle" type="button" aria-label="Bật hoặc tắt lưới đặt đồ">▦ Lưới</button>
+    </div>
+
+    <section class="clock-adjust-panel" id="clockAdjustPanel" hidden aria-label="Chỉnh đồng hồ trong game">
+      <div class="clock-adjust-title">ĐỒNG HỒ ĐANG ĐƯỢC CẦM</div>
+      <div class="clock-adjust-controls">
+        <button id="clockMinusHour" type="button">− 1 giờ</button>
+        <button id="clockMinusFive" type="button">− 5 phút</button>
+        <button id="clockPlusFive" type="button">+ 5 phút</button>
+        <button id="clockPlusHour" type="button">+ 1 giờ</button>
+      </div>
+      <button class="clock-return" id="clockReturn" type="button">Treo lại đúng vị trí</button>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-emblem">♡</div>
+      <div class="loading-title">A LITTLE WORLD FOR VY</div>
+      <div class="loading-track"><span></span></div>
+      <div class="loading-caption" id="loadingCaption">Đang chuẩn bị căn phòng…</div>
+    </div>
+
+    <div class="error-screen" id="errorScreen" hidden>
+      <div class="error-card">
+        <div class="eyebrow">KHÔNG THỂ KHỞI ĐỘNG</div>
+        <h2>Trình duyệt chưa tải được thế giới 3D.</h2>
+        <p id="errorMessage">Hãy kiểm tra kết nối Internet rồi tải lại trang.</p>
+        <button class="primary-button" onclick="location.reload()" type="button">Thử tải lại</button>
+      </div>
+    </div>
+
+    <div class="corner-note">BUILD 03 · 5 PHÒNG LIÊN TIẾP</div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
